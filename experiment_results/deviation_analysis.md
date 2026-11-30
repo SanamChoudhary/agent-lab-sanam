@@ -280,25 +280,7 @@ These claims were checked directly in `context/step_XX_prompt.md`:
 
 ---
 
-## 8. Differences from failure_chains.md
-
-[failure_chains.md](failure_chains.md) codes where each failure *started*, by stage. This analysis agrees on the stage in most episodes. It differs in these places:
-
-| Episode | failure_chains.md | Here | Why |
-|---|---|---|---|
-| sort-asset, -hardware, -incident, -catalog | "the click applies no sort" | a single-field sort **was** applied | sort icon in the step-1 AXTree; the multi-field validator can't count it |
-| sort-change-request | TI (bracketed ID) | plan/grounding at step 0, with TI on top | even a valid `a220` would have sorted by Risk, which wasn't requested |
-| sort-user | clicks the outer page's Actions button | no `[45]` Actions element exists; nothing opened | the step-0 AXTree |
-| create-incident | origin step 0 | first off-path **action** at step 2 | the misreading is in the step-0 plan, but the step-0 action was correct |
-| create-user | origin step 4 | step 5 (step 4 is equally correctable) | step 5 is the last step at which the agent could still submit |
-| knowledge-base-search | EI(5) | step 4 | the agent stopped acting before the drop, and global search kept working during it |
-| filter-service-catalog-item | GI(0), "treated as keywords" | step 1 (no Enter) | with Name preselected, step 0 was a usable route |
-| filter-user | GI(0) | the builder is never used (step 1/3) | the failure never reached value mapping |
-| filter-asset | "the field selector is visible" | the chooser is **not** tagged `visible` | AXTree |
-
----
-
-## 9. What this means for aligning trajectories with the ground truth
+## 8. What this means for aligning trajectories with the ground truth
 
 - **Catalog orders and the two "when to submit" forms can be brought back on path with a single targeted correction.**
   - The correction is the same for every episode of that type, and the information the agent needs is on the page.
@@ -314,7 +296,7 @@ These claims were checked directly in `context/step_XX_prompt.md`:
 
 ---
 
-## 10. Caveats
+## 9. Caveats
 
 - **No counterfactual re-runs were done.** "Aligns" means the remaining reference path is short, every action on it is one the agent performed correctly elsewhere, and the budget fits. It does not mean the corrected episode was run and succeeded.
 - **Some step counts are estimates.** No episode ever opened an Add Sort row or a filter operator dropdown, so the step counts for the builder path are estimates. "Over budget" for filter-asset and filter-user is the clearest result here, but it is still an estimate.
