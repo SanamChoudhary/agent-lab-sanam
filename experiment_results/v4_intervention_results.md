@@ -1,4 +1,4 @@
-﻿# Intervention V4 results (abstracted prompts, 33 WorkArena L1 tasks)
+# Intervention V4 results (abstracted prompts, 33 WorkArena L1 tasks)
 
 Agent: `GenericAgent-4omini-intv4` (gpt-4o-mini, `intervention_v4.py`), no simulated user.
 One seed per task, 33 episodes, 0 errors.
@@ -18,12 +18,13 @@ One seed per task, 33 episodes, 0 errors.
 
 ## What worked
 
-- **Catalog:** 7 orders went through cleanly in 5â€“9 steps: search â†’ open item â†’ set quantity â†’
-  order. Sales Laptop and iPad mini succeeded for the first time. The agent followed the note
+- **Catalog:** 7 orders went through cleanly in 5–9 steps: search → open item → set quantity →
+  order. Sales Laptop and iPad mini had failed with intervention3. The agent followed the note
   naming the item link in every one of these.
 - **Forms:** create-problem succeeded in 2 steps, with the exact text in the right field.
-  create-user kept the hyphenated name intact. Neither had succeeded before.
-- **Menu and impersonation:** both succeeded. Impersonation had failed in every earlier run.
+  create-user kept the hyphenated name intact: its first success in any run. create-problem
+  had succeeded once before, with intervention2.
+- **Menu and impersonation:** both succeeded. Impersonation had succeeded only once before, with intervention1.
 - **Sorts and filters reach the right panel for the first time:** in all 12 tasks the first action
   opened the filter panel, and in sorts the agent clicked "Add Sort". This had never happened
   before V4.
