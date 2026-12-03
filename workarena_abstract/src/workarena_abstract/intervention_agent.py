@@ -11,6 +11,19 @@ only the goal, the accessibility tree, the URL, the action history and the chat.
    tasks.py) are shown in the prompt.
 6. Hygiene: one automatic wait when the page tree suddenly collapses on the same URL; a missing
    </action> closing tag is added before parsing; instructions on chart "image" labels and ids.
+
+InterventionAgentV2 is the same agent plus three standing rules aimed at the first wrong step of
+the failures that one correction would fix (experiment_results/deviation_analysis.md):
+7. Missing control: the next control is not on the page, so open the matching link instead of
+   waiting or scrolling.
+8. Submit when complete: submit as soon as the required fields have values.
+9. Answer when visible: answer as soon as the answer can be read from the page text.
+
+InterventionAgentV3 is V2 plus a counterweight to rule 9, which made the agent answer chart
+questions at once but misread them (position number taken as the value, a number given where a
+category was asked, the wrong chart read):
+10. Chart reading: which chart, how a data point label splits into position/category/value, and
+   whether the question asks for a value or a category.
 """
 
 import re
@@ -49,6 +62,31 @@ chart data points): read the label directly, there is nothing else to inspect.
 id exactly as written in the tree.
 """
 
+V2_INSTRUCTIONS = """
+Three checks that decide the next action:
+- Missing control: if the control you need next (for example a quantity field, an order, add or \
+submit button, or a form field) is not in the tree, you are not on the page you think. Do not \
+wait or scroll for it: if the page lists results or links, click the one whose name matches the \
+goal to open it.
+- Submit when complete: on a form or order page, once every field marked required or mandatory \
+has a value and the values from the goal are entered, click the submit or order button in this \
+step. Do not fill optional fields with invented values and do not wait to verify first.
+- Answer when visible: if the goal is a question and the answer can be read from the page text \
+(including the labels of image elements such as chart data points), send it with \
+send_msg_to_user in this step. Do not click or hover elements to inspect them first.
+"""
+
+V3_INSTRUCTIONS = """
+Reading a chart before you answer:
+- Use only the data points of the chart (and series) named in the goal; ignore other charts.
+- A data point label reads "N. <category>, <value>." (sometimes followed by a series name). N is \
+only its position in the list, never the value; the value is the number after the comma. A \
+category can itself contain digits (e.g. "4 - Low"): that is part of the name, not the value.
+- "How many X" asks for the value of category X. "What has the highest/lowest number" asks for the \
+category: answer with the category name and its value. Before answering, compare the values of \
+all data points of that chart.
+"""
+
 
 def _tree_lines(obs) -> set:
     """Tree lines without their ids, so the same element compares equal across steps."""
@@ -81,6 +119,8 @@ class InterventionAgentArgs(GenericAgentArgs):
 
 
 class InterventionAgent(GenericAgent):
+    instructions = INSTRUCTIONS
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.flags = self.flags.copy()  # extra_instructions changes per step: don't share flags
@@ -101,7 +141,7 @@ class InterventionAgent(GenericAgent):
         self.waited_for_collapse = False
 
         notes = self._notes(prev, obs)
-        self.flags.extra_instructions = INSTRUCTIONS + (
+        self.flags.extra_instructions = self.instructions + (
             "\nNotes about your progress:\n" + "\n".join(f"- {n}" for n in notes) if notes else ""
         )
 
@@ -175,3 +215,27 @@ class InterventionAgent(GenericAgent):
         return action, AgentInfo(
             think=self.thoughts[-1], extra_info={"intervention_notes": ["automatic wait"]}
         )
+
+
+@dataclass
+class InterventionAgentV2Args(InterventionAgentArgs):
+    def make_agent(self):
+        return InterventionAgentV2(
+            chat_model_args=self.chat_model_args, flags=self.flags, max_retry=self.max_retry
+        )
+
+
+class InterventionAgentV2(InterventionAgent):
+    instructions = INSTRUCTIONS + V2_INSTRUCTIONS
+
+
+@dataclass
+class InterventionAgentV3Args(InterventionAgentArgs):
+    def make_agent(self):
+        return InterventionAgentV3(
+            chat_model_args=self.chat_model_args, flags=self.flags, max_retry=self.max_retry
+        )
+
+
+class InterventionAgentV3(InterventionAgent):
+    instructions = INSTRUCTIONS + V2_INSTRUCTIONS + V3_INSTRUCTIONS

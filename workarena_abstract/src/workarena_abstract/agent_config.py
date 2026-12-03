@@ -13,7 +13,12 @@ from agentlab.agents.generic_agent.agent_configs import AGENT_4o_MINI, FLAGS_GPT
 from agentlab.agents.generic_agent.generic_agent import GenericAgentArgs
 from agentlab.llm.llm_configs import CHAT_MODEL_ARGS_DICT
 
-from .intervention_agent import InterventionAgentArgs
+from .intervention_agent import (
+    InterventionAgentArgs,
+    InterventionAgentV2Args,
+    InterventionAgentV3Args,
+)
+from .intervention_v4 import InterventionAgentV4Args
 
 FLAGS_DIAGNOSTIC = FLAGS_GPT_4o.copy()  # deep copy
 
@@ -47,8 +52,34 @@ AGENT_4o_MINI_INTERVENTION = InterventionAgentArgs(
 )
 AGENT_4o_MINI_INTERVENTION.agent_name = "GenericAgent-4omini-intv"
 
+# The intervention agent plus three rules aimed at the first wrong step of the failures (see
+# InterventionAgentV2). Also run with the simulated user switched on.
+AGENT_4o_MINI_INTERVENTION_V2 = InterventionAgentV2Args(
+    chat_model_args=CHAT_MODEL_ARGS_DICT["openai/gpt-4o-mini-2024-07-18"],
+    flags=FLAGS_DIAGNOSTIC.copy(),
+)
+AGENT_4o_MINI_INTERVENTION_V2.agent_name = "GenericAgent-4omini-intv2"
+
+# InterventionAgentV2 plus the chart-reading rule (see InterventionAgentV3). Simulated user on.
+AGENT_4o_MINI_INTERVENTION_V3 = InterventionAgentV3Args(
+    chat_model_args=CHAT_MODEL_ARGS_DICT["openai/gpt-4o-mini-2024-07-18"],
+    flags=FLAGS_DIAGNOSTIC.copy(),
+)
+AGENT_4o_MINI_INTERVENTION_V3.agent_name = "GenericAgent-4omini-intv3"
+
+# Fresh start from the baseline GenericAgent with the interventions from the cross-run deviation
+# analysis (see intervention_v4.py). No simulated user: run it like the baseline.
+AGENT_4o_MINI_INTERVENTION_V4 = InterventionAgentV4Args(
+    chat_model_args=CHAT_MODEL_ARGS_DICT["openai/gpt-4o-mini-2024-07-18"],
+    flags=FLAGS_DIAGNOSTIC.copy(),
+)
+AGENT_4o_MINI_INTERVENTION_V4.agent_name = "GenericAgent-4omini-intv4"
+
 AGENTS = {
     "diagnostic": AGENT_4o_MINI_DIAGNOSTIC,
     "standard": AGENT_4o_MINI,
     "intervention": AGENT_4o_MINI_INTERVENTION,
+    "intervention2": AGENT_4o_MINI_INTERVENTION_V2,
+    "intervention3": AGENT_4o_MINI_INTERVENTION_V3,
+    "intervention4": AGENT_4o_MINI_INTERVENTION_V4,
 }

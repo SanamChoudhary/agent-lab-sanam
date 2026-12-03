@@ -114,7 +114,7 @@ def main():
         benchmark = make_benchmark(variant, n_repeats=args.n_repeats)
         if args.task_glob:
             benchmark = benchmark.subset_from_glob("task_name", args.task_glob)
-        if args.agent == "intervention" and variant == "abstracted":
+        if args.agent in ("intervention", "intervention2", "intervention3") and variant == "abstracted":
             # the agent may ask questions; the task's simulated user answers from the original goal
             for env_args in benchmark.env_args_list:
                 env_args.task_kwargs = {**(env_args.task_kwargs or {}), "simulated_user": True}
